@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificare</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: #090912;
+  font-family: Arial, sans-serif;
+  color: #fff;
+  overflow: hidden;
+}
+
+.wrapper {
+  min-height: 100vh;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.card {
+  background: linear-gradient(145deg, #1c2147, #0c0f26);
+  border-radius: 18px;
+  padding: 22px;
+  text-align: center;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+}
+
+h1 {
+  font-size: 1.35rem;
+  margin-bottom: 6px;
+}
+
+.subtext {
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+.hidden {
+  display: none;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+button {
+  flex: 1;
+  padding: 16px;
+  font-size: 16px;
+  border-radius: 14px;
+  border: none;
+}
+
+#yesBtn {
+  background: #00f2ff;
+  color: #000;
+  transition: transform 0.3s;
+}
+
+#noBtn {
+  background: #ff4d4d;
+  color: #000;
+}
+
+/* RECLAME MICI */
+.ad {
+  background: linear-gradient(135deg, #ffea00, #ff9100);
+  color: #000;
+  padding: 10px;
+  border-radius: 14px;
+  font-size: 13px;
+  text-align: center;
+  animation: wiggle 2s infinite;
+  position: fixed;
+  z-index: 5;
+}
+
+.ad img {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 6px;
+  pointer-events: none;
+}
+
+@keyframes wiggle {
+  0%,100% { transform: rotate(0deg); }
+  25% { transform: rotate(0.6deg); }
+  75% { transform: rotate(-0.6deg); }
+}
+
+/* FULLSCREEN AD RAR */
+.fullAd {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.fullAdBox {
+  background: #fff;
+  color: #000;
+  padding: 18px;
+  width: 90%;
+  max-width: 320px;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.fullAdBox img {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+/* FINAL */
+.result {
+  display: none;
+  text-align: center;
+}
+
+.result img {
+  width: 100%;
+  border-radius: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper" id="main">
+
+  <div class="card">
+    <!-- ÎNTREBAREA apare doar după NU -->
+    <!-- Titlul apare mereu -->
+<h1 id="question">
+  Ești loh pedic nespălat și bomj?
+</h1>
+
+<!-- Textul care se schimbă doar la NU -->
+<div class="subtext" id="sureText">
+  ești sigur?
+</div>
+
+    <div class="buttons">
+      <button id="yesBtn">DA</button>
+      <button id="noBtn">NU</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="card result" id="result">
+  <h1>știu lol 😂</h1>
+  <img id="finalGif">
+</div>
+
+<!-- FULLSCREEN AD -->
+<div class="fullAd" id="fullAd">
+  <div class="fullAdBox">
+    <strong>se verifică dacă răspunsul e dat de un ai</strong>
+    <img id="fullGif">
+  </div>
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const sureText = document.getElementById("sureText");
+const question = document.getElementById("question");
+const main = document.getElementById("main");
+const result = document.getElementById("result");
+const finalGif = document.getElementById("finalGif");
+const fullAd = document.getElementById("fullAd");
+const fullGif = document.getElementById("fullGif");
+
+let yesScale = 1;
+let clicks = 0;
+let questionShown = false;
+
+const sureTexts = [
+  "chiar sigur?",
+  "AI-ul are dubii",
+  "telefonul tău minte",
+  "mai încearcă",
+  "răspuns suspect",
+  "nu pare sincer"
+];
+
+const smallAds = [
+  "https://media.tenor.com/lSUbeijyjigAAAAM/cash-money.gif",
+  "https://media.tenor.com/kTa8uXITR8QAAAAM/cash-money.gif",
+  "https://media.tenor.com/pZXCcgnGlXQAAAAM/nokia-super.gif",
+  "https://media.tenor.com/CQbBj468X0EAAAAM/phone-fish.gif"
+];
+
+const finalGifs = [
+  "https://media.tenor.com/i32bqlQcxoIAAAAM/snoop-dogg-dancing.gif",
+  "https://media.tenor.com/cfLmJVoxuw0AAAAM/dog-dance.gif",
+  "https://media.tenor.com/lcRDHjziOpoAAAAM/thatha-dance.gif",
+  "https://media.tenor.com/8QP4JDPp85UAAAAM/kido.gif"
+];
+
+const fullAds = [
+  "https://media.tenor.com/DwRQJ7UG_zIAAAAM/ads-advertisement.gif",
+  "https://media.tenor.com/kmtDPEtCbh4AAAAM/animated-banner-animated-gif.gif",
+  "https://media.tenor.com/RHC-1x3t1B0AAAAM/bounce-false-advertising.gif",
+  "https://media.tenor.com/SY4McL5cSk0AAAAM/ads-ads-coin.gif"
+];
+
+noBtn.addEventListener("click", () => {
+  if (!questionShown) {
+    question.classList.remove("hidden");
+    questionShown = true;
+  }
+
+  sureText.textContent =
+    sureTexts[Math.floor(Math.random() * sureTexts.length)];
+
+  yesScale += 0.12;
+  yesBtn.style.transform = `scale(${yesScale})`;
+
+  spawnAd();
+  clicks++;
+
+  if (clicks % 8 === 0) showFullAd();
+});
+
+yesBtn.addEventListener("click", () => {
+  main.style.display = "none";
+  result.style.display = "block";
+  startFinalGifs();
+});
+
+function spawnAd() {
+  const ad = document.createElement("div");
+  ad.className = "ad";
+  ad.style.left = Math.random() * 70 + "%";
+  ad.style.top = Math.random() * 70 + "%";
+
+  const img = document.createElement("img");
+  img.src = smallAds[Math.floor(Math.random() * smallAds.length)];
+  ad.textContent = "OFERTĂ IMPORTANTĂ";
+  ad.appendChild(img);
+
+  document.body.appendChild(ad);
+  setTimeout(() => ad.remove(), 3500);
+}
+
+function showFullAd() {
+  fullGif.src = fullAds[Math.floor(Math.random() * fullAds.length)];
+  fullAd.style.display = "flex";
+  setTimeout(() => fullAd.style.display = "none", 5000);
+}
+
+function startFinalGifs() {
+  changeFinalGif();
+  setInterval(changeFinalGif, 1000 + Math.random() * 4000);
+}
+
+function changeFinalGif() {
+  finalGif.src = finalGifs[Math.floor(Math.random() * finalGifs.length)];
+}
+</script>
+
+</body>
+</html>
